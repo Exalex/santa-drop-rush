@@ -1,0 +1,47 @@
+# PICO Vibe Lab release configuration — Santa Drop Rush MR
+# Replace repo_url and add headset-captured 2560x1440 screenshots before `pico-release-cli-cn add`.
+
+app:
+  # Required, max 50 characters
+  name: "圣诞老人空投大作战 MR"
+  # Required, max 80 characters
+  slogan: "30秒把书桌变圣诞空投战场！接黄金礼盒、拍飞雪怪炸弹、触发慢动作黄金礼盒雨！"
+  # Required, max 1000 characters
+  description: |-
+    《圣诞老人空投大作战 MR》（Santa Drop Rush MR）是一款专为 PICO OS 6 混合现实（StageStyle.Mixed）打造的 30 秒高燃圣诞空间动作小游戏！
+
+    • 头顶极光传送门 + 盘旋圣诞雪橇：真实书桌或客厅上方即刻开启极光空投，红礼盒（+100）、薄荷拐杖糖（+150）、黄金典藏礼盒（+250）与捣蛋雪怪炸弹（-150）立体倾泻而下。
+    • 裸手手势 & 手柄双兼容：伸手捏合/点触接住礼盒叠连击，遇到捣蛋雪怪炸弹只需挥手一拍即可将其拍飞，反赚 +80 分并保住连击！
+    • 5 秒「黄金礼盒雨 FEVER」：连击充能满格瞬间开启 5 秒慢动作暴击狂欢，全场零炸弹、黄金礼盒密集空投、金色极光烟花绽放！
+    • 桌面 1.0x ↔ 全屋 2.0x 无感切换 + 纯净录屏模式：一键隐藏 HUD 轻松拍出爆款圣诞 MR 短视频。
+    • 30 秒搞笑战绩卡 & 3D 皇冠奖杯：结算生成 S/A/B/C 级圣诞称号（如「S级·圣诞拆礼战神」），解锁旋转 3D 黄金皇冠，一键再来一局！
+
+    全部 8 个低模 PBR 3D 模型、9 条 48kHz 空间音频与双层空间图标均为 100% 原创 CC0 资产，纯本地离线运行，零眩晕全年龄畅玩。
+  tags:
+    - vibelab_server_vibe_app_tag_casual_puzzle
+  category: "game"
+  icon: "assets-src/icons/icon_preview_composite.png"
+  landscape: "docs/showcase_preview.png"
+  detail_images:
+    - "docs/showcase_preview.png"
+  videos: []
+
+version:
+  name: "1.0.0"
+  notes: "参加「圣诞空间奇境」征集赛 — 首发完整可玩版：30秒极速空投接礼循环、5秒黄金礼盒雨FEVER慢动作、雪怪炸弹挥手拍飞反击、桌面1.0x/全屋2.0x平滑切换、纯净录屏模式、S/A/B/C搞笑圣诞战绩卡与全套100%原创CC0 3D及48kHz空间音频资产。"
+  contact_email: ""
+  review_notes: |-
+    操作指南：支持 PICO 裸手追踪（捏合/点触接礼盒，挥手滑动拍飞雪怪炸弹）与 PICO 手柄射线（Trigger 点接，滑动拍飞）。
+    隐私与版权：纯本地离线混合现实小游戏，不采集任何摄像头/空间网格或个人数据；所有 8 个 .glb 模型、9 条 48kHz WAV 音频（公版《Jingle Bells》原创编曲）及空间图标均为项目脚本原创生成（CC0 1.0）。
+
+build:
+  repo_url: "https://github.com/Exalex/santa-drop-rush"
+  repo_visibility: "public"
+  tech_stack: "android_spatial"
+  ai_tool: "Trae CLI"
+  ai_model: "Gemini"
+  features:
+    - mixed_reality
+    - hand_tracking
+    - controller_support
+  teammates: []
