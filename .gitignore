@@ -1,9 +1,30 @@
-app/.gradle/
+# Gradle & Android build artifacts
+.gradle/
+.kotlin/
+build/
 app/build/
-app/app/build/
-app/local.properties
+local.properties
+*.apk
+*.ap_
+*.aab
+*.dex
+
+# Keystores & secrets (never commit to Vibe Lab repos)
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# Keep Gradle wrapper jar tracked for Vibe Lab cloud builder
+!gradle/wrapper/gradle-wrapper.jar
+
+# Large local video trailers (upload via Vibe Lab CLI/console, keep GitHub repo lean)
+store-assets/*.mp4
+
+# IDE & OS
 *.iml
 .idea/
 __pycache__/
 *.pyc
 .DS_Store
+Thumbs.db

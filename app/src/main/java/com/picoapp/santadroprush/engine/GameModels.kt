@@ -111,25 +111,25 @@ enum class DropItemType(
     GIFT_RED(
         basePoints = 100,
         feverGain = 0.16f,
-        hitRadiusMeters = 0.095f,
+        hitRadiusMeters = 0.115f,
         displayLabelZh = "圣诞红礼盒",
     ),
     GIFT_GOLD(
         basePoints = 250,
         feverGain = 0.30f,
-        hitRadiusMeters = 0.105f,
+        hitRadiusMeters = 0.125f,
         displayLabelZh = "黄金典藏礼盒",
     ),
     CANDY_CANE(
         basePoints = 150,
         feverGain = 0.22f,
-        hitRadiusMeters = 0.095f,
+        hitRadiusMeters = 0.115f,
         displayLabelZh = "薄荷拐杖糖",
     ),
     BOMB_SNOW_IMP(
         basePoints = -150,
         feverGain = -0.25f,
-        hitRadiusMeters = 0.098f,
+        hitRadiusMeters = 0.120f,
         displayLabelZh = "捣蛋雪怪炸弹",
     ),
 }

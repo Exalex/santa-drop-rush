@@ -17,6 +17,7 @@ import com.pico.spatial.core.ecs.ImageBasedLightReceiverComponent
 import com.pico.spatial.core.ecs.ImageBasedLightSource
 import com.pico.spatial.core.ecs.InteractableComponent
 import com.pico.spatial.core.ecs.LoadType
+import com.pico.spatial.core.ecs.ModelComponent
 import com.pico.spatial.core.ecs.ModelEntity
 import com.pico.spatial.core.ecs.ParticleComponent
 import com.pico.spatial.core.ecs.PointLightComponent
@@ -25,6 +26,7 @@ import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.event.SceneEvents
 import com.pico.spatial.core.ecs.particle.ParticleBlendingMode
 import com.pico.spatial.core.ecs.particle.ParticleColorGradient
+import com.pico.spatial.core.ecs.particle.ParticleColorMode
 import com.pico.spatial.core.ecs.particle.ParticleColorVaryingProperty
 import com.pico.spatial.core.ecs.particle.ParticleCurveType
 import com.pico.spatial.core.ecs.particle.ParticleEmissionLocation
@@ -109,7 +111,8 @@ class RushSceneController(
     // Root entities — worldPlacedRoot is strictly a SIBLING of arenaRoot so arena scaling never scatters room trophies!
     private val arenaRoot = Entity().apply { setName("rush_arena_root") }
     private val worldPlacedRoot = Entity().apply { setName("rush_world_placed_root") }
-    private val hudPanelHolder = Entity().apply { setName("rush_hud_panel_holder") }
+    private val topHudHolder = Entity().apply { setName("rush_top_hud_holder") }
+    private val bottomBarHolder = Entity().apply { setName("rush_bottom_bar_holder") }
     private val centerCardHolder = Entity().apply { setName("rush_center_card_holder") }
     private val lightingRoot = Entity().apply { setName("rush_lighting_root") }
 
@@ -209,14 +212,22 @@ class RushSceneController(
         content.addEntity(arenaRoot)
         content.addEntity(worldPlacedRoot)
 
-        // 2. Mount borderless eye-level Spatial UI AttachmentPanels
-        hudPanelHolder.components.get<TransformComponent>()?.apply {
-            position = HUD_PANEL_POS
-            eulerAngles = HUD_PANEL_ROT
-            scaleVector = Vector3(HUD_PANEL_SCALE, HUD_PANEL_SCALE, HUD_PANEL_SCALE)
+        // 2. Mount centered VisionOS / PICO OS 6 Native Spatial Glass AttachmentPanels (zero edge clipping!)
+        topHudHolder.components.get<TransformComponent>()?.apply {
+            position = TOP_HUD_POS
+            eulerAngles = TOP_HUD_ROT
+            scaleVector = Vector3(TOP_HUD_SCALE, TOP_HUD_SCALE, TOP_HUD_SCALE)
         }
-        attachments.entity(ATTACHMENT_HUD_ID)?.let { hudPanelHolder.addChild(it) }
-        content.addEntity(hudPanelHolder)
+        attachments.entity(ATTACHMENT_TOP_HUD_ID)?.let { topHudHolder.addChild(it) }
+        content.addEntity(topHudHolder)
+
+        bottomBarHolder.components.get<TransformComponent>()?.apply {
+            position = BOTTOM_BAR_POS
+            eulerAngles = BOTTOM_BAR_ROT
+            scaleVector = Vector3(BOTTOM_BAR_SCALE, BOTTOM_BAR_SCALE, BOTTOM_BAR_SCALE)
+        }
+        attachments.entity(ATTACHMENT_BOTTOM_BAR_ID)?.let { bottomBarHolder.addChild(it) }
+        content.addEntity(bottomBarHolder)
 
         centerCardHolder.components.get<TransformComponent>()?.apply {
             position = CENTER_CARD_POS
@@ -565,7 +576,8 @@ class RushSceneController(
         iblTexture?.let { runCatching { it.close() } }
         iblTexture = null
 
-        runCatching { if (hudPanelHolder.valid) hudPanelHolder.destroy(recursively = true) }
+        runCatching { if (topHudHolder.valid) topHudHolder.destroy(recursively = true) }
+        runCatching { if (bottomBarHolder.valid) bottomBarHolder.destroy(recursively = true) }
         runCatching { if (centerCardHolder.valid) centerCardHolder.destroy(recursively = true) }
         runCatching { if (worldPlacedRoot.valid) worldPlacedRoot.destroy(recursively = true) }
         runCatching { if (arenaRoot.valid) arenaRoot.destroy(recursively = true) }
@@ -701,7 +713,7 @@ class RushSceneController(
             }
             components.set(
                 CollisionComponent(
-                    collisionShape = listOf(ShapeResource.createSphere(0.11f)),
+                    collisionShape = listOf(ShapeResource.createSphere(0.13f)),
                     physicsMaterial = PhysicsMaterialResource(),
                 ),
             )
@@ -743,7 +755,7 @@ class RushSceneController(
                 components.set(
                     ImageBasedLightComponent(
                         source = ImageBasedLightSource.Single(loadedIbl),
-                        intensityExponent = 6.5f,
+                        intensityExponent = 7.5f,
                     ),
                 )
             }
@@ -751,21 +763,35 @@ class RushSceneController(
             iblEntity = ibl
         }
 
-        // Warm Hearth Key Directional Light with shadows
+        // Warm Hearth Key Directional Light (castsShadowEnabled = false to eliminate pitch-black shadow blobs!)
         val keyLight = Entity().apply {
             setName("rush_key_directional_light")
             components.get<TransformComponent>()?.eulerAngles = EulerAngles(-42f, 32f, 0f)
             components.set(
                 DirectionalLightComponent(
-                    color = Color4(1.0f, 0.94f, 0.84f, 1f),
+                    color = Color4(1.0f, 0.95f, 0.86f, 1f),
                     intensity = 18000f,
-                    castsShadowEnabled = true,
+                    castsShadowEnabled = false,
                 ),
             )
         }
         lightingRoot.addChild(keyLight)
 
-        // Overhead Arcane Portal Rim/Drop Spotlight (Aurora Cyan -> Solar Gold in FEVER)
+        // Soft Front-Fill Point Light so snow, frosted pines, sleigh & silk bows look bright & spotless
+        val frontFill = Entity().apply {
+            setName("rush_front_fill_light")
+            components.get<TransformComponent>()?.position = Vector3(0f, 0.22f, 0.45f)
+            components.set(
+                PointLightComponent(
+                    color = Color4(1.0f, 0.96f, 0.90f, 1f),
+                    intensity = 3000f,
+                    attenuationRadius = 3.8f,
+                ),
+            )
+        }
+        arenaRoot.addChild(frontFill)
+
+        // Overhead Arcane Portal Rim/Drop Spotlight (castsShadowEnabled = false for clean bright snow!)
         val spot = Entity().apply {
             setName("rush_portal_spotlight")
             components.get<TransformComponent>()?.apply {
@@ -779,7 +805,7 @@ class RushSceneController(
                     attenuationRadius = 6.0f,
                     innerAngle = 25f,
                     outerAngle = 48f,
-                    castsShadowEnabled = true,
+                    castsShadowEnabled = false,
                 ),
             )
         }
@@ -787,11 +813,20 @@ class RushSceneController(
         portalSpotLightEntity = spot
     }
 
+    /**
+     * Recursively attaches [ImageBasedLightReceiverComponent] and [EnvironmentLightingSettingsComponent]
+     * to every descendant carrying a [ModelComponent] (fixes dull/dark unlit sub-meshes in multi-node GLBs!).
+     */
     private fun applyIblReceiver(entity: Entity) {
         val ibl = iblEntity ?: return
         runCatching {
-            entity.components.set(ImageBasedLightReceiverComponent(ibl))
-            entity.components.set(EnvironmentLightingSettingsComponent(0.35f))
+            if (entity.components.get<ModelComponent>() != null || entity.getChildrenCount() == 0) {
+                entity.components.set(ImageBasedLightReceiverComponent(ibl))
+                entity.components.set(EnvironmentLightingSettingsComponent(0.55f))
+            }
+            for (child in entity.getChildren()) {
+                applyIblReceiver(child)
+            }
         }
     }
 
@@ -936,6 +971,11 @@ class RushSceneController(
     }
 
     private fun syncPanelVisibility(snap: GameSnapshot) {
+        val showTopHud = !snap.cleanRecordMode
+        if (topHudHolder.valid && topHudHolder.selfEnabled != showTopHud) {
+            @Suppress("DEPRECATION")
+            topHudHolder.enabled = showTopHud
+        }
         val showCenterCard = !snap.cleanRecordMode && snap.phase != GamePhase.PLAYING
         if (centerCardHolder.valid && centerCardHolder.selfEnabled != showCenterCard) {
             @Suppress("DEPRECATION")
@@ -1083,7 +1123,7 @@ class RushSceneController(
                 attenuationRadius = 6.5f,
                 innerAngle = 28f,
                 outerAngle = 52f,
-                castsShadowEnabled = true,
+                castsShadowEnabled = false,
             ),
         )
         val pc = snowParticle ?: return
@@ -1141,6 +1181,7 @@ class RushSceneController(
             material.apply {
                 materialType = ParticleMaterialType.DEFAULT_UNLIT
                 blendingMode = ParticleBlendingMode.ADDITIVE
+                colorMode = ParticleColorMode.MULTIPLY
                 baseColorMap = tex
             }
         }
@@ -1188,6 +1229,7 @@ class RushSceneController(
             material.apply {
                 materialType = ParticleMaterialType.DEFAULT_UNLIT
                 blendingMode = ParticleBlendingMode.ADDITIVE
+                colorMode = ParticleColorMode.MULTIPLY
                 baseColorMap = tex
             }
         }
@@ -1295,16 +1337,20 @@ class RushSceneController(
         private const val TROPHY_ENTITY_PREFIX = "trophy_"
         private const val PX_TO_METER = 1f / 1300f
 
-        const val ATTACHMENT_HUD_ID = "rush_hud_panel"
+        const val ATTACHMENT_TOP_HUD_ID = "rush_top_hud_panel"
+        const val ATTACHMENT_BOTTOM_BAR_ID = "rush_bottom_bar_panel"
         const val ATTACHMENT_CENTER_CARD_ID = "rush_center_card_panel"
 
-        // Eye-level borderless AGSL holographic panel coordinates (floor y = 0, eyes ~ 1.38m)
-        // Framed cleanly inside 1:1 & 16:9 FOV with zero left-edge clipping
-        private val HUD_PANEL_POS = Vector3(-0.60f, 1.36f, -1.46f)
-        private val HUD_PANEL_ROT = EulerAngles(0f, 20f, 0f)
-        private const val HUD_PANEL_SCALE = 1.28f
+        // Centered VisionOS / PICO OS 6 native Spatial Glass panel positions (x = 0.0, 100% inside neutral [0,0,0] FOV!)
+        private val TOP_HUD_POS = Vector3(0.0f, 1.88f, -1.18f)
+        private val TOP_HUD_ROT = EulerAngles(8f, 0f, 0f)
+        private const val TOP_HUD_SCALE = 1.06f
 
-        private val CENTER_CARD_POS = Vector3(0.14f, 1.32f, -1.24f)
-        private const val CENTER_CARD_SCALE = 1.38f
+        private val BOTTOM_BAR_POS = Vector3(0.0f, 1.04f, -1.04f)
+        private val BOTTOM_BAR_ROT = EulerAngles(-8f, 0f, 0f)
+        private const val BOTTOM_BAR_SCALE = 1.02f
+
+        private val CENTER_CARD_POS = Vector3(0.0f, 1.46f, -1.14f)
+        private const val CENTER_CARD_SCALE = 1.06f
     }
 }
